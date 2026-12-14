@@ -57,7 +57,7 @@
 :where(body > header:has(> nav)) {
   display: contents;
 
-  > :where(:last-child) {
+  > :where(:nth-last-child(1 of :not(script, style, template, link, dialog, [popover], [hidden]))) {
     margin-block-end: var(--_m-space-8);
   }
 }
