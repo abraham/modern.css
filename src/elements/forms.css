@@ -7,6 +7,8 @@
 }
 
 :where(fieldset) {
+  /* The UA's min-content minimum would let a wide child, such as a pre, widen the page. */
+  min-inline-size: 0;
   padding: var(--_m-space-3) var(--_m-space-4) var(--_m-space-4);
   border: 1px solid var(--_m-border);
   border-radius: var(--m-radius, 0.5rem);
@@ -45,6 +47,11 @@
   transition-property: border-color, box-shadow;
   transition-duration: var(--_m-duration);
   transition-timing-function: var(--_m-ease);
+
+  /* iOS Safari zooms into a focused field whose text is under 16px, as in a footer or a smaller --m-font-size. */
+  @media (pointer: coarse) {
+    font-size: max(16px, 1em);
+  }
 
   :where(label) > &,
   :where(label) + & {
