@@ -1,0 +1,4 @@
+/* Element styles that set display would otherwise override the UA's [hidden] rule. until-found keeps its box so find-in-page can reveal it. */
+:where([hidden]:not([hidden="until-found" i])) {
+  display: none;
+}
