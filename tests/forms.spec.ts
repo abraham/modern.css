@@ -464,3 +464,38 @@ test.describe("toggle buttons", () => {
     expect(pressed).not.toBe(unpressed);
   });
 });
+
+test("a fieldset with a wide child stays within its container", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 800 });
+  const { fieldset, container } = await page.evaluate(() => {
+    const main = document.querySelector("main")!;
+    main.insertAdjacentHTML(
+      "beforeend",
+      `<fieldset id="wide"><legend>Wide</legend><pre>${"x".repeat(400)}</pre></fieldset>`,
+    );
+    return {
+      fieldset: document.getElementById("wide")!.getBoundingClientRect().width,
+      container: main.getBoundingClientRect().width,
+    };
+  });
+  expect(fieldset).toBeLessThanOrEqual(container);
+});
+
+const smallFieldSize = (page: Page) =>
+  page.evaluate(() => {
+    document.documentElement.style.setProperty("--m-font-size", "0.875rem");
+    document.querySelector("main")!.insertAdjacentHTML("beforeend", '<input id="small" />');
+    return getComputedStyle(document.getElementById("small")!).fontSize;
+  });
+
+test("a field keeps the page's smaller text size with a fine pointer", async ({ page }) => {
+  expect(await smallFieldSize(page)).toBe("14px");
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("fields have at least 16px text so iOS doesn't zoom in on focus", async ({ page }) => {
+    expect(await smallFieldSize(page)).toBe("16px");
+  });
+});
