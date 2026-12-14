@@ -271,6 +271,25 @@ test.describe("layout pages", () => {
 });
 
 test.describe("typography", () => {
+  test("the last visible block trims its margin past trailing scripts, dialogs, and hidden elements", async ({
+    page,
+  }) => {
+    await page.goto("/kitchen-sink.html");
+    const margins = await page.evaluate(() => {
+      document.querySelector("main")!.insertAdjacentHTML(
+        "beforeend",
+        `<section id="trim-p"><p>Text</p><script></script><style></style><template></template><dialog></dialog><menu popover></menu><p hidden></p></section>
+        <section id="trim-h"><h2>Heading</h2><script></script></section>`,
+      );
+      const end = (selector: string) => getComputedStyle(document.querySelector(selector)!).marginBlockEnd;
+      return { p: end("#trim-p > p"), heading: end("#trim-h > h2"), section: end("#trim-p") };
+    });
+    expect(margins.p).toBe("0px");
+    expect(margins.heading).toBe("0px");
+    // The first section is followed by a visible one, so it keeps its space.
+    expect(margins.section).not.toBe("0px");
+  });
+
   test("a quote footer gets an em dash that isn't announced", async ({ page }) => {
     await page.goto("/kitchen-sink.html");
     const footer = page.locator("#quotes blockquote > footer");
