@@ -128,3 +128,27 @@ test.describe("more contrast", () => {
     expect(more.primary).not.toBe(normal.primary);
   });
 });
+
+test("the hidden attribute hides elements that m gives a display, unless page CSS shows them", async ({ page }) => {
+  await page.goto("/kitchen-sink.html");
+  const displays = await page.evaluate(() => {
+    const main = document.querySelector("main")!;
+    main.insertAdjacentHTML(
+      "beforeend",
+      `<style>#shown { display: block; }</style>
+      <label hidden>Label</label><input hidden /><select hidden></select><button hidden>Button</button>
+      <nav><ul hidden><li>Item</li></ul></nav>
+      <div id="found" hidden="until-found">Found</div><button id="shown" hidden>Shown</button>`,
+    );
+    const display = (selector: string) =>
+      [...main.querySelectorAll(selector)].map((el) => getComputedStyle(el).display);
+    return {
+      hidden: display(":is(label, input, select, button, ul)[hidden]:not([id])"),
+      found: display("#found"),
+      shown: display("#shown"),
+    };
+  });
+  expect(displays.hidden).toEqual(["none", "none", "none", "none", "none"]);
+  expect(displays.found).toEqual(["block"]);
+  expect(displays.shown).toEqual(["block"]);
+});

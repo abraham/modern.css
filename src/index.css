@@ -26,6 +26,7 @@
 @import "./elements/menu.css" layer(m.elements);
 @import "./elements/article.css" layer(m.elements);
 
+@import "./a11y/hidden.css" layer(m.a11y);
 @import "./a11y/focus.css" layer(m.a11y);
 @import "./a11y/forced-colors.css" layer(m.a11y);
 @import "./a11y/print.css" layer(m.a11y);
