@@ -38,6 +38,6 @@ jobs:
           mkdir _site/demo
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=../"><title>modern.css</title><a href="../">modern.css demo</a>\n' > _site/demo/index.html
       - uses: actions/configure-pages@v6.0.0
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
       - id: deployment
         uses: actions/deploy-pages@v5.0.1
